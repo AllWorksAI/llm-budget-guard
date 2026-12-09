@@ -1,18 +1,21 @@
 # Third-party notices
 
 `llm-budget-guard` has **no runtime dependencies**: it is built on the Python
-standard library only (`sqlite3`, `argparse`, `tomllib`, `zoneinfo`, `json`).
+standard library only (`sqlite3`, `argparse`, `tomllib`, `zoneinfo`, `json`,
+`datetime`, `decimal`). Nothing third-party is redistributed in the wheel.
 
-Development and CI use the following dev-only tooling, each under its own
-permissive licence:
+Development and CI use the following tooling, installed only through the `dev`
+extra. Each is under its own permissive licence and is not shipped to users:
 
-- pytest (MIT)
-- pytest-cov (MIT)
-- ruff (MIT)
-- mypy (MIT)
-- build / hatchling (MIT)
+- pytest, pytest-cov, pluggy, iniconfig - MIT
+- coverage - Apache-2.0
+- ruff - MIT
+- mypy, mypy_extensions - MIT; typing_extensions - PSF-2.0; pathspec - MPL-2.0
+- build, pyproject_hooks, hatchling, packaging - MIT / Apache-2.0 OR BSD-2-Clause
+- Pygments - BSD-2-Clause
 
-The example price catalogue shipped in `src/llm_budget_guard/data/sample_prices.toml`
-contains *illustrative* per-token rates transcribed from publicly published
-provider price pages, with the date and source noted per entry. It is data, not
-copied code; re-check any rate against your provider before relying on it.
+The sample price catalogue shipped in
+`src/llm_budget_guard/data/sample_prices.toml` contains *illustrative* per-token
+rates transcribed from publicly published provider price pages, with the date
+and source noted per entry. It is data, not copied code; re-check any rate
+against your provider before relying on it.
