@@ -1,0 +1,30 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Test / type / lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Local databases and generated state
+*.db
+*.db-wal
+*.db-shm
+ledger.db*
+.lbg/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
