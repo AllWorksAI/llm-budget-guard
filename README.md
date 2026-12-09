@@ -242,8 +242,8 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 ```
 
 CI runs the same commands on Linux (Python 3.11, 3.12, 3.13) and Windows (3.12) on every push, builds the
-sdist and wheel, installs the wheel into a clean environment and runs the CLI from it. macOS runs the same
-suite in a separate workflow on a weekly schedule and on demand, because its hosted runners are queued
+sdist and wheel, installs the wheel into a clean environment and runs the CLI from it. macOS (3.12) runs the
+same suite in a separate workflow on a weekly schedule and on demand, because its hosted runners are queued
 separately. All CI runs on GitHub-hosted runners.
 
 ## Contributing

@@ -1,8 +1,9 @@
 name: CI (macOS)
 
-# macOS hosted runners are queued separately from the Linux and Windows fleet,
-# so this platform runs on its own schedule and on demand instead of blocking
-# every push. Everything here is identical to the `test` job in ci.yml.
+# macOS hosted runners are queued separately from the Linux and Windows fleet and
+# this account effectively gets one at a time, so macOS runs on its own schedule and
+# on demand (one interpreter) instead of blocking every push. The steps are identical
+# to the `test` job in ci.yml; the Linux jobs there cover Python 3.11-3.13.
 
 on:
   schedule:
@@ -24,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ["3.12"]
     steps:
       - uses: actions/checkout@v4
         with:
