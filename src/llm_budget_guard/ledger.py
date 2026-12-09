@@ -28,7 +28,7 @@ import time
 import uuid
 import weakref
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import TracebackType
@@ -102,6 +102,10 @@ class ReservationHook:
 @dataclass(frozen=True)
 class Reservation:
     """Budget set aside for one in-flight call.
+
+    A Reservation is process-local and not picklable: a ledger *file* may be
+    shared between processes, but a Reservation object must not be passed
+    across a process boundary.
 
     Use it as a context manager to guarantee cleanup: leaving the block without
     an explicit :meth:`BudgetGuard.settle` books the call as ``"abandoned"`` at
@@ -357,7 +361,7 @@ class Ledger:
         """
         if str(path) in ("", ":memory:"):
             raise LedgerError("the ledger needs a file path; in-memory databases are not supported")
-        if isinstance(busy_timeout_ms, bool) or busy_timeout_ms < 0:
+        if type(busy_timeout_ms) is not int or busy_timeout_ms < 0:
             raise ValueError("busy_timeout_ms must be a non-negative integer")
         self.path = Path(path).expanduser()
         self._busy_timeout_ms = busy_timeout_ms
@@ -372,11 +376,15 @@ class Ledger:
             raise LedgerError(
                 f"cannot create ledger directory {self.path.parent}: {exc.strerror}"
             ) from exc
+        is_new = not self.path.exists()
         try:
             self._create_schema()
         except LedgerError:
             self.close()
             raise
+        if is_new and os.name != "nt":
+            with suppress(OSError):
+                os.chmod(self.path, 0o600)
 
     # -- connections and transactions -------------------------------------
 
@@ -619,8 +627,12 @@ class Ledger:
     def settle(self, reservation_id: str, record: CallRecord) -> None:
         """Atomically replace a reservation with the settled call.
 
-        A reservation that expired in the meantime is settled all the same: the
-        call did happen, so its cost must reach the ledger.
+        This is a low-level primitive that replaces *the reservation id*, not
+        *a live reservation*: budget enforcement lives in :meth:`reserve` and
+        :class:`BudgetGuard`, not here. Settling an id that was never reserved
+        (or was already settled) is the caller's problem. A reservation that
+        expired in the meantime is settled all the same, on purpose: the call
+        did happen, so its cost must reach the ledger.
 
         Args:
             reservation_id: Id of the reservation to release.

@@ -56,7 +56,7 @@ jobs:
         run: python -m llm_budget_guard demo --calls 12 --workers 4
 
   package:
-    name: package (${{ matrix.python-version }})
+    name: package (sdist + wheel)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

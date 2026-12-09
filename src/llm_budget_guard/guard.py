@@ -596,7 +596,18 @@ class BudgetGuard:
                 usage = extract(value)
                 if not isinstance(usage, Usage):
                     raise UsageError(f"extractor returned {type(usage).__name__}, not Usage")
-            except Exception as exc:
+            except BaseException as exc:
+                if not isinstance(exc, Exception):
+                    self._settle(
+                        reservation,
+                        None,
+                        status="unreconciled",
+                        error=type(exc).__name__,
+                        latency_ms=latency_ms,
+                        fallback_index=index,
+                        tags=tags,
+                    )
+                    raise
                 # The call happened and may have cost money: whatever is wrong
                 # with the extraction, book the estimate and keep the response.
                 usage = None

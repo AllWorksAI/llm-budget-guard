@@ -8,6 +8,7 @@ import sys
 import threading
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -310,6 +311,23 @@ def test_connections_of_finished_threads_are_released(path: Path) -> None:
             thread.start()
             thread.join()
         assert len(ledger._connections) == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes do not apply")
+def test_new_ledger_file_is_owner_only_and_pre_existing_keeps_its_mode(path: Path) -> None:
+    with Ledger(path):
+        pass
+    assert (path.stat().st_mode & 0o777) == 0o600
+    path.chmod(0o644)
+    with Ledger(path):
+        pass
+    assert (path.stat().st_mode & 0o777) == 0o644
+
+
+@pytest.mark.parametrize("timeout", [1.5, True])
+def test_busy_timeout_ms_must_be_a_real_int(path: Path, timeout: Any) -> None:
+    with pytest.raises(ValueError, match="busy_timeout_ms"):
+        Ledger(path, busy_timeout_ms=timeout)
 
 
 def test_usage_report_filters_by_time_and_task(path: Path) -> None:

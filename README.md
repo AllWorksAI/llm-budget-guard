@@ -15,8 +15,11 @@ with guard.charge("openai", "gpt-4o-mini", input_tokens=1200, max_output_tokens=
 ```
 
 - **Runs next to your client, not instead of it.** No proxy, no gateway, no new SDK, no network calls.
-- **Atomic reservations.** Concurrent threads and processes cannot collectively overshoot a budget: the
-  check and the reservation happen in one SQLite `BEGIN IMMEDIATE` transaction.
+- **Atomic reservations.** The check and the reservation happen in one SQLite `BEGIN IMMEDIATE`
+  transaction, so concurrent threads and processes cannot collectively reserve more than the budget allows.
+  Two cases still end up above the limit and are booked in full rather than hidden: a call that costs more
+  than it reserved, and a call still running when its reservation expires (see
+  [limitations](#supported-scope-and-known-limitations)).
 - **Money is integers.** Costs are computed and stored in integer micro-units, never floats.
 - **Durable.** Spend survives restarts in a local SQLite ledger you own.
 - **Offline demo.** `lbg demo` exercises budgeting, concurrency and fallback against a mock provider — no
@@ -217,7 +220,15 @@ budget.
   or per-project budgets are not implemented; run one guard (one ledger) per budget you need.
 - **Not a security boundary.** It is an in-process accounting guard. A process that edits the ledger
   directly, or simply calls the provider without the guard, is not stopped. Provider-side hard limits remain
-  the final backstop.
+  the final backstop. `Ledger` is exported for tooling: `Ledger.settle` replaces *the reservation id*, not
+  *a live reservation*, so budget enforcement lives in `Ledger.reserve` and `BudgetGuard` — direct `Ledger`
+  users must reserve first.
+- **Ledger paths and files.** A relative `db_path` is resolved against the configuration file's directory,
+  so `..` deliberately reaches outside it. Symlinks are followed by SQLite, `check_db_path` is a best-effort
+  pre-flight, and opening the database is the actual enforcement point. A newly created ledger file is given
+  mode `0600`; an existing file keeps the mode it already has.
+- **One process, one object.** `Reservation` and `BudgetGuard` are process-local and `Reservation` is not
+  picklable. Share the ledger *file* between processes (as the concurrency tests do), never the object.
 - **Reporting, not forecasting.** `lbg usage` summarises what was recorded; it does not project future spend.
 
 ## Development
