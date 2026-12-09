@@ -1,0 +1,18 @@
+# Third-party notices
+
+`llm-budget-guard` has **no runtime dependencies**: it is built on the Python
+standard library only (`sqlite3`, `argparse`, `tomllib`, `zoneinfo`, `json`).
+
+Development and CI use the following dev-only tooling, each under its own
+permissive licence:
+
+- pytest (MIT)
+- pytest-cov (MIT)
+- ruff (MIT)
+- mypy (MIT)
+- build / hatchling (MIT)
+
+The example price catalogue shipped in `src/llm_budget_guard/data/sample_prices.toml`
+contains *illustrative* per-token rates transcribed from publicly published
+provider price pages, with the date and source noted per entry. It is data, not
+copied code; re-check any rate against your provider before relying on it.
