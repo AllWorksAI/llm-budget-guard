@@ -22,16 +22,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS runs in its own workflow (ci-macos.yml) on a schedule, because
+        # its hosted runners are queued separately from the Linux/Windows fleet.
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13"]
         exclude:
           - os: windows-latest
             python-version: "3.11"
           - os: windows-latest
-            python-version: "3.13"
-          - os: macos-latest
-            python-version: "3.11"
-          - os: macos-latest
             python-version: "3.13"
     steps:
       - uses: actions/checkout@v4

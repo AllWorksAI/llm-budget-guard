@@ -1,0 +1,48 @@
+name: CI (macOS)
+
+# macOS hosted runners are queued separately from the Linux and Windows fleet,
+# so this platform runs on its own schedule and on demand instead of blocking
+# every push. Everything here is identical to the `test` job in ci.yml.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (macos-latest, py${{ matrix.python-version }})
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Lint
+        run: python -m ruff check .
+      - name: Format check
+        run: python -m ruff format --check .
+      - name: Type check
+        run: python -m mypy
+      - name: Test
+        run: python -m pytest -q
+      - name: Demo smoke test
+        run: python -m llm_budget_guard demo --calls 12 --workers 4

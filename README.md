@@ -241,9 +241,10 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/lbg demo --calls 20 --workers 4
 ```
 
-CI runs the same commands on Linux, macOS and Windows across Python 3.11–3.13, and additionally builds the
-sdist and wheel, installs the wheel into a clean environment and runs the CLI from it. All CI runs on
-GitHub-hosted runners.
+CI runs the same commands on Linux (Python 3.11, 3.12, 3.13) and Windows (3.12) on every push, builds the
+sdist and wheel, installs the wheel into a clean environment and runs the CLI from it. macOS runs the same
+suite in a separate workflow on a weekly schedule and on demand, because its hosted runners are queued
+separately. All CI runs on GitHub-hosted runners.
 
 ## Contributing
 
