@@ -380,6 +380,29 @@ def test_custom_extractor(guard: BudgetGuard) -> None:
     assert (result.usage, result.cost_micros) == (Usage(11, 4), 19)
 
 
+def test_keyboard_interrupt_in_extractor_settles_unreconciled(guard: BudgetGuard) -> None:
+    def extract(_: Any) -> Usage:
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        guard.call(
+            provider="acme",
+            model="large",
+            request=Recorder(openai_response(1, 1)),
+            estimate_input_tokens=100,
+            max_output_tokens=50,
+            extract=extract,
+        )
+    assert guard.ledger.reservations() == []
+    [record] = guard.records()
+    assert (record.status, record.cost_micros, record.estimated_micros) == (
+        "unreconciled",
+        200,
+        200,
+    )
+    assert record.error == "KeyboardInterrupt"
+
+
 # -- manual reservation lifecycle -----------------------------------------
 
 
@@ -493,6 +516,21 @@ def test_call_spanning_midnight_stays_in_the_day_that_admitted_it(tmp_path: Path
         guard.settle(held, Usage(900, 0))
         assert guard.remaining().spent_micros == 1000
         assert guard.usage(until_us=us(2025, 3, 11)).total.cost_micros == 900
+
+
+def test_call_settled_after_month_boundary_counts_in_reservation_month(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    clock.now_us = us(2025, 3, 31, 23, 59, 59)
+    with BudgetGuard(make_config(tmp_path), clock=clock) as guard:
+        held = guard.reserve("acme", "large", input_tokens=100, max_output_tokens=0)
+        clock.advance(seconds=2)
+        record = guard.settle(held, Usage(100, 0))
+        assert record.started_us == held.created_us
+        march = guard.usage(since_us=us(2025, 3, 1), until_us=us(2025, 4, 1))
+        april = guard.usage(since_us=us(2025, 4, 1), until_us=us(2025, 5, 1))
+        assert march.total.cost_micros == 100
+        assert april.total.cost_micros == 0
 
 
 def test_two_guards_on_one_file_share_the_budget(tmp_path: Path, clock: FakeClock) -> None:
