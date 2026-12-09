@@ -1,0 +1,52 @@
+# Illustrative sample price catalogue for llm-budget-guard.
+#
+# These rates are illustrative only: they were transcribed from publicly
+# published provider price pages on the `as_of` date noted per entry, and
+# must be re-checked against your provider before use. Prices are per
+# million tokens, in US dollars.
+#
+# `cached_input_per_mtok` prices prompt-cache reads where the provider
+# offers them; entries without it bill cached tokens at the regular input
+# rate.
+
+[prices."openai/gpt-4o-mini"]
+input_per_mtok = 0.15
+output_per_mtok = 0.60
+cached_input_per_mtok = 0.075
+as_of = "2025-02-01"
+source = "https://openai.com/api/pricing/"
+
+[prices."openai/gpt-4o"]
+input_per_mtok = 2.50
+output_per_mtok = 10.00
+cached_input_per_mtok = 1.25
+as_of = "2025-02-01"
+source = "https://openai.com/api/pricing/"
+
+[prices."anthropic/claude-3-5-haiku-latest"]
+input_per_mtok = 0.80
+output_per_mtok = 4.00
+cached_input_per_mtok = 0.08
+as_of = "2025-02-01"
+source = "https://www.anthropic.com/pricing"
+
+[prices."anthropic/claude-3-5-sonnet-latest"]
+input_per_mtok = 3.00
+output_per_mtok = 15.00
+cached_input_per_mtok = 0.30
+as_of = "2025-02-01"
+source = "https://www.anthropic.com/pricing"
+
+[prices."google/gemini-1.5-flash"]
+input_per_mtok = 0.075
+output_per_mtok = 0.30
+cached_input_per_mtok = 0.01875
+as_of = "2025-02-01"
+source = "https://cloud.google.com/vertex-ai/generative-ai/pricing"
+
+[prices."google/gemini-1.5-pro"]
+input_per_mtok = 1.25
+output_per_mtok = 5.00
+cached_input_per_mtok = 0.3125
+as_of = "2025-02-01"
+source = "https://cloud.google.com/vertex-ai/generative-ai/pricing"
