@@ -737,7 +737,17 @@ class Ledger:
 
         def row(values: tuple[Any, ...]) -> UsageRow:
             share = values[-1] / total_cost if total_cost else 0.0
-            return UsageRow(*(*values, share))
+            return UsageRow(
+                key=values[0],
+                calls=int(values[1]),
+                unreconciled_calls=int(values[2]),
+                failed_calls=int(values[3]),
+                input_tokens=int(values[4]),
+                output_tokens=int(values[5]),
+                cached_input_tokens=int(values[6]),
+                cost_micros=int(values[7]),
+                share=float(share),
+            )
 
         return UsageReport(
             since_us=since_us,
