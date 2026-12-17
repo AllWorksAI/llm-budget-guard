@@ -52,6 +52,11 @@ It is not a replacement for a gateway. If you already route through one, this is
 an application that talks to providers directly — or in front of an agent process that has to bound *its
 own* spend without trusting a central service.
 
+**After the call:** this library guards spend before and during requests. If you also need offline
+team/project attribution, reconciliation of OpenAI/Anthropic cost exports against your usage log, and a
+CI spend gate, see its MIT-licensed companion CLI:
+[`AllWorksAI/llm-budget-guard-pro`](https://github.com/AllWorksAI/llm-budget-guard-pro).
+
 ## Install
 
 Requires Python 3.11 or newer. There are no runtime dependencies. (No PyPI release yet: install from the
